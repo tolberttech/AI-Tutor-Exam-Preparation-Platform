@@ -71,16 +71,17 @@ describe("Paystack", () => {
     const u = await makeUser({ countryCode: "NG" });
     const plan = await db.plan.findUniqueOrThrow({ where: { code: "premium" } });
     if (!(await db.planPrice.findFirst({ where: { planId: plan.id, countryCode: "NG", interval: "MONTH" } }))) await db.planPrice.create({ data: { planId: plan.id, countryCode: "NG", interval: "MONTH", currency: "NGN", amountMinor: 400_000 } });
+    const txn = Date.now();
     const calls: { url: string; body: Record<string, unknown> }[] = [];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       calls.push({ url, body: init.body ? JSON.parse(init.body as string) : {} });
-      return Response.json(url.includes("initialize") ? { data: { authorization_url: "https://checkout.paystack.com/x" } } : { data: { id: 9, status: "success", amount: 400_000, currency: "NGN" } });
+      return Response.json(url.includes("initialize") ? { data: { authorization_url: "https://checkout.paystack.com/x" } } : { data: { id: txn, status: "success", amount: 400_000, currency: "NGN" } });
     });
     const full = await db.user.findUniqueOrThrow({ where: { id: u.id } });
     expect(await beginCheckout(full, { planCode: "premium", interval: "MONTH", provider: "paystack" })).toBe("https://checkout.paystack.com/x");
     expect(calls[0]!.body).toMatchObject({ amount: 400_000, currency: "NGN" });
     const payment = await db.payment.findFirstOrThrow({ where: { userId: u.id } });
-    const body = JSON.stringify({ event: "charge.success", data: { id: 9, reference: payment.reference } });
+    const body = JSON.stringify({ event: "charge.success", data: { id: txn, reference: payment.reference } });
     await expect(PROVIDERS.paystack!.webhook!(body, new Headers({ "x-paystack-signature": "00" }))).rejects.toThrow();
     const ok = await PROVIDERS.paystack!.webhook!(body, new Headers({ "x-paystack-signature": createHmac("sha512", "sk_test").update(body).digest("hex") }));
     expect(ok?.reference).toBe(payment.reference);

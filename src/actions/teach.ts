@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import type { ContentStatus } from "@/generated/prisma/enums";
+import { Prisma } from "@/generated/prisma/client";
+import type { ContentStatus, QuestionOrigin } from "@/generated/prisma/enums";
 import { questionInput } from "@/lib/questions";
 import { action } from "@/server/action";
 import { db } from "@/server/db";
@@ -87,7 +88,7 @@ export const saveQuestion = action(
     const existing = i.id ? await db.question.findUnique({ where: { id: i.id } }) : null;
     if (i.id) assertEditable(existing, user);
     // The AI-generated label is permanent; editing a draft does not launder where it came from.
-    const origin = existing?.origin === "AI_GENERATED" ? "AI_GENERATED" : q.origin === "AI_GENERATED" ? "ORIGINAL" : q.origin;
+    const origin: QuestionOrigin = existing?.origin === "AI_GENERATED" ? "AI_GENERATED" : q.origin === "AI_GENERATED" ? "ORIGINAL" : q.origin;
     const data = { ...q, origin, answer: q.answer as object, curriculumId: i.curriculumId, topicId: i.topicId ?? null };
     if (!existing) redirect(`/teach/questions/${(await db.question.create({ data: { ...data, authorId: user.id } })).id}?saved=1`);
     const row = await db.question.update({ where: { id: existing.id }, data: { ...data, status: statusAfterEdit(existing.status, user) } });
@@ -123,7 +124,7 @@ export const saveExam = action(
     if (i.mode === "random" && !i.count) throw new UserError("Say how many questions to pick.");
     const data = {
       curriculumId: i.curriculumId, title: i.title, instructions: i.instructions, kind: i.kind, minutes: i.minutes, minTier: i.minTier, classroomId: i.classroomId ?? null,
-      blueprint: i.mode === "random" ? { count: i.count!, ...(i.difficulty && { difficulty: i.difficulty }), ...(i.topics.length && { topicIds: i.topics }) } : undefined,
+      blueprint: i.mode === "random" ? { count: i.count!, ...(i.difficulty && { difficulty: i.difficulty }), ...(i.topics.length && { topicIds: i.topics }) } : Prisma.DbNull,
       status: (i.classroomId ? "PUBLISHED" : existing ? statusAfterEdit(existing.status, user) : "DRAFT") as ContentStatus,
     };
     const list = i.mode === "fixed" ? questions.map((q) => ({ questionId: q.id, order: i.questions.indexOf(q.id) })) : [];
