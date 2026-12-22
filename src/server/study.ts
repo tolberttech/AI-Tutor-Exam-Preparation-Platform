@@ -11,6 +11,7 @@ import { documentText } from "./documents";
 import { consume, requireTier } from "./entitlements";
 import { UserError } from "./errors";
 import { retrieve } from "./retrieval";
+import { storage } from "./storage";
 
 const markdownAid = z.object({ title: z.string(), markdown: z.string() });
 const cardsAid = z.object({ title: z.string(), cards: z.array(z.object({ front: z.string(), back: z.string() })) });
@@ -32,6 +33,7 @@ export async function createStudyAid(userId: string, input: { kind: StudyAidKind
     const doc = await db.document.findFirst({ where: { id: input.documentId, ownerId: userId, processing: "READY" } });
     if (!doc) throw new UserError("That document is not ready yet.");
     const { text, truncated } = await documentText(doc.id);
+    if (!text) throw new UserError("There is no readable text in that document. For a picture, use “Explain a diagram”.");
     material = `<document title="${doc.title.replace(/"/g, "'")}">\n${text}\n</document>`;
     if (truncated) note = "This document is long, so only the first part was used.";
   } else if (input.text?.trim()) material = `<document title="Pasted notes">\n${input.text}\n</document>`;
@@ -52,6 +54,25 @@ export async function createStudyAid(userId: string, input: { kind: StudyAidKind
       if (!aid.questions.length) throw new UserError("The quiz could not be created. Please try again.");
     }
     return await db.studyAid.create({ data: { userId, documentId: input.documentId, kind: input.kind, title: aid.title.slice(0, 200), content: { ...aid, note } } });
+  } catch (e) {
+    await refund();
+    throw e;
+  }
+}
+
+/** Explains a photographed diagram, graph or handwritten page the student has uploaded. */
+export async function explainImage(userId: string, documentId: string, question?: string) {
+  await requireTier(userId, 2, "Explaining diagrams");
+  const doc = await db.document.findFirst({ where: { id: documentId, ownerId: userId, mimeType: { startsWith: "image/" } } });
+  if (!doc) throw new UserError("Choose a picture you have uploaded.");
+  const refund = await consume(userId, "aiTools");
+  try {
+    const base64 = Buffer.from(await storage().get(doc.storageKey)).toString("base64");
+    const aid = await generateObject({
+      userId, feature: "study:diagram", tier: "fast", system: studyAidSystem,
+      messages: [{ role: "user", images: [{ mimeType: doc.mimeType, base64 }], content: `Explain this picture to the student in Markdown. Say what it shows, explain each labelled part and how the parts work together, then give two questions to check understanding, with answers. If any part is unclear or cut off, say so and do not guess.${question ? `\n\nThe student asks: ${question}` : ""}` }],
+    }, "notes", markdownAid);
+    return await db.studyAid.create({ data: { userId, documentId, kind: "NOTES", title: aid.title.slice(0, 200), content: aid } });
   } catch (e) {
     await refund();
     throw e;

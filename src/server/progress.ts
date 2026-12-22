@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { BADGES } from "@/lib/badges";
+import { BADGES, CHALLENGES } from "@/lib/badges";
 import { nextInterval, nextMastery, readiness, streak, type DifficultyLevel } from "@/lib/mastery";
 import { addDays, utcDay, weekStart } from "@/lib/utils";
 import { db } from "./db";
@@ -32,7 +32,15 @@ export async function currentStreak(userId: string) {
   return streak(days.map((d) => d.day), utcDay());
 }
 
+/** Days with real study this week, and what was done on them. */
+export async function weekStats(userId: string) {
+  const rows = await db.activityDay.findMany({ where: { userId, day: { gte: weekStart() } } });
+  return rows.reduce((s, a) => ({ seconds: s.seconds + a.seconds, questions: s.questions + a.questions, lessons: s.lessons + a.lessons, days: s.days + (a.questions || a.lessons || a.seconds >= 300 ? 1 : 0) }), { seconds: 0, questions: 0, lessons: 0, days: 0 });
+}
+
 export async function checkBadges(userId: string) {
+  const week = await weekStats(userId), monday = weekStart().toISOString().slice(0, 10);
+  await award(userId, "challenge", CHALLENGES.filter((c) => c.value(week) >= c.target).map((c) => ({ refId: `${monday}:${c.code}`, points: c.points })));
   const [lessons, correct, mocks, mastered, essays, owned, days] = await Promise.all([
     db.lessonProgress.count({ where: { userId, completedAt: { not: null } } }),
     db.pointEvent.count({ where: { userId, kind: "question" } }),
@@ -101,7 +109,7 @@ export async function completeLesson(userId: string, lessonId: string) {
 /** Everything the progress screens need, from stored results only. */
 export async function progressSummary(userId: string) {
   const since = addDays(utcDay(), -27);
-  const [subjects, mastery, attempts, activity, lessonsDone, totals, streakDays] = await Promise.all([
+  const [subjects, mastery, attempts, activity, lessonsDone, totals, streakDays, week] = await Promise.all([
     db.studentCurriculum.findMany({ where: { userId }, include: { curriculum: { include: { subject: true, board: true, topics: { select: { id: true, title: true } } } } }, orderBy: { addedAt: "asc" } }),
     db.topicMastery.findMany({ where: { userId }, include: { topic: { select: { title: true, curriculumId: true, curriculum: { select: { subject: { select: { name: true } } } } } } } }),
     db.attempt.findMany({ where: { userId, status: { not: "IN_PROGRESS" }, maxScore: { gt: 0 } }, orderBy: { submittedAt: "desc" }, take: 60, include: { curriculum: { include: { subject: true } } } }),
@@ -109,10 +117,10 @@ export async function progressSummary(userId: string) {
     db.lessonProgress.count({ where: { userId, completedAt: { not: null } } }),
     db.activityDay.aggregate({ where: { userId }, _sum: { seconds: true, questions: true } }),
     currentStreak(userId),
+    weekStats(userId),
   ]);
   const scored = attempts.filter((a) => a.maxScore - a.pendingMarks > 0).map((a) => ({ ...a, percent: (a.score / (a.maxScore - a.pendingMarks)) * 100 }));
   const evidenced = mastery.filter((m) => m.answered >= 3).sort((a, b) => b.mastery - a.mastery);
-  const monday = weekStart();
   return {
     subjects: subjects.map((s) => ({ ...s.curriculum, readiness: readiness(s.curriculum.topics.map((t) => t.id), mastery) })),
     strong: evidenced.filter((m) => m.mastery >= 0.65).slice(0, 5),
@@ -125,7 +133,7 @@ export async function progressSummary(userId: string) {
       const row = activity.find((a) => a.day.getTime() === day.getTime());
       return { day: day.toISOString().slice(0, 10), minutes: Math.round((row?.seconds ?? 0) / 60), questions: row?.questions ?? 0 };
     }),
-    week: activity.filter((a) => a.day >= monday).reduce((s, a) => ({ seconds: s.seconds + a.seconds, questions: s.questions + a.questions, lessons: s.lessons + a.lessons, days: s.days + 1 }), { seconds: 0, questions: 0, lessons: 0, days: 0 }),
+    week,
     todaySeconds: activity.find((a) => a.day.getTime() === utcDay().getTime())?.seconds ?? 0,
     lessonsDone,
     totalSeconds: totals._sum.seconds ?? 0,

@@ -86,6 +86,7 @@ export function SignOut() {
       await authClient.signOut();
       // Saved lessons belong to the account, so a shared phone must not keep them.
       if ("caches" in window) await caches.delete("lessons-v1");
+      localStorage.removeItem("saved-lessons");
       window.location.href = "/";
     }}>Sign out</Button>
   );

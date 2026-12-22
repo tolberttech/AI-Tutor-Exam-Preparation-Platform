@@ -10,3 +10,11 @@ export const BADGES: { code: string; name: string; how: string; earned: (s: Lear
   { code: "mastery-5", name: "Topic expert", how: "Master 5 topics", earned: (s) => s.mastered >= 5 },
   { code: "writer-5", name: "Steady writer", how: "Get feedback on 5 essays", earned: (s) => s.essays >= 5 },
 ];
+
+/** Reset every Monday. Each can be earned once a week, and only by work that already counts. */
+export interface WeekStats { days: number; questions: number; lessons: number }
+export const CHALLENGES: { code: string; name: string; unit: string; target: number; points: number; value: (w: WeekStats) => number }[] = [
+  { code: "days", name: "Study on 4 days", unit: "days", target: 4, points: 20, value: (w) => w.days },
+  { code: "questions", name: "Answer 40 questions", unit: "questions", target: 40, points: 20, value: (w) => w.questions },
+  { code: "lessons", name: "Finish 3 lessons", unit: "lessons", target: 3, points: 20, value: (w) => w.lessons },
+];

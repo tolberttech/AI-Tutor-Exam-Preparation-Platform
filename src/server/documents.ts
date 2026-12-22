@@ -100,8 +100,9 @@ export async function processDocument(id: string) {
   try {
     const doc = await db.document.findUniqueOrThrow({ where: { id } });
     const { chunks, pages, usedOcr } = await extract(await storage().get(doc.storageKey), doc.mimeType);
-    if (!chunks.length) throw new UserError("No readable text was found. If this is a photo or scan, try a clearer one.");
-    await indexChunks({ documentId: id }, chunks, doc.ownerId);
+    // A diagram may hold no words and still be worth explaining, so pictures are kept either way.
+    if (!chunks.length && !doc.mimeType.startsWith("image/")) throw new UserError("No readable text was found. If this is a photo or scan, try a clearer one.");
+    if (chunks.length) await indexChunks({ documentId: id }, chunks, doc.ownerId);
     await db.document.update({ where: { id }, data: { processing: "READY", pageCount: pages, usedOcr } });
   } catch (e) {
     if (!(e instanceof UserError)) console.error("Document processing failed", id, e);

@@ -3,17 +3,20 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { action } from "@/server/action";
-import { startExam, startPractice, submitAttempt } from "@/server/attempts";
+import { describeAnswer, type Option } from "@/lib/questions";
+import { action, errorState } from "@/server/action";
+import { checkItem, startExam, startPractice, submitAttempt } from "@/server/attempts";
 import { audit } from "@/server/audit";
 import { db } from "@/server/db";
 import { createDocument, deleteDocument, processDocument } from "@/server/documents";
 import { UserError } from "@/server/errors";
+import { requireUser } from "@/server/guard";
 import { markEssay, markWritten } from "@/server/marking";
 import { notify } from "@/server/notify";
 import { anonymizeUser } from "@/server/privacy";
 import { completeLesson } from "@/server/progress";
-import { createStudyAid, savePlan } from "@/server/study";
+import { rateLimit } from "@/server/rate-limit";
+import { createStudyAid, explainImage, savePlan } from "@/server/study";
 
 const id = z.string().min(1).max(64);
 const idOnly = z.object({ id });
@@ -99,6 +102,7 @@ export const makeStudyAid = action(
   "STUDENT",
   async (input, user) => redirect(`/study-tools/${(await createStudyAid(user.id, input)).id}`),
 );
+export const explainPicture = action(z.object({ documentId: z.string({ error: "Choose a picture" }), question: z.string().max(1000).optional() }), "STUDENT", async (i, user) => redirect(`/study-tools/${(await explainImage(user.id, i.documentId, i.question)).id}`));
 export const deleteStudyAid = action(idOnly, "STUDENT", async ({ id }, user) => {
   await db.studyAid.deleteMany({ where: { id, userId: user.id } });
   redirect("/study-tools");
@@ -179,3 +183,16 @@ export const closeTicket = action(idOnly, "STUDENT", async ({ id }, user) => {
   revalidatePath(`/support/${id}`);
   return "Closed.";
 });
+
+export type CheckResult = { ok: true; awarded: number; max: number; answer: string; explanation: string } | { ok: false; message: string };
+/** Practice only: marks one answer straight away and returns its explanation. */
+export async function checkAnswer(itemId: string, response: unknown): Promise<CheckResult> {
+  try {
+    const user = await requireUser();
+    await rateLimit(`action:${user.id}`, 120, 60);
+    const r = await checkItem(user.id, id.parse(itemId), response);
+    return { ok: true, awarded: r.awarded, max: r.max, answer: describeAnswer({ ...r.question, options: r.question.options as unknown as Option[] }), explanation: r.question.explanation };
+  } catch (e) {
+    return { ok: false, message: errorState(e).message! };
+  }
+}

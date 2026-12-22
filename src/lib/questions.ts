@@ -83,7 +83,8 @@ export function describeAnswer(q: { type: QuestionType; answer: unknown; options
     case "MULTI_SELECT":
     case "TRUE_FALSE": {
       const { correct } = answerSchemas.MULTI_SELECT.parse(q.answer);
-      return correct.map((id) => q.options.find((o) => o.id === id)?.text ?? id).join("; ");
+      const options = q.type === "TRUE_FALSE" ? TRUE_FALSE_OPTIONS : q.options;
+      return correct.map((id) => options.find((o) => o.id === id)?.text ?? id).join("; ");
     }
     case "NUMERIC": {
       const a = answerSchemas.NUMERIC.parse(q.answer);
@@ -138,3 +139,5 @@ export const questionInput = z
     }
   });
 export type QuestionInput = z.infer<typeof questionInput>;
+
+export const ESSAY_KIND = { ENGLISH_ESSAY: "English essay", IELTS_TASK_1: "IELTS Writing Task 1", IELTS_TASK_2: "IELTS Writing Task 2" };
