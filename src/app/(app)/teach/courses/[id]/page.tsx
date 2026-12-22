@@ -11,6 +11,7 @@ import { db } from "@/server/db";
 import { requirePage } from "@/server/guard";
 import { assertOwner, subjectOptions } from "@/server/teach";
 
+export const metadata = { title: "Course" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePage("TEACHER");
   const c = assertOwner(await db.course.findUnique({ where: { id: (await params).id }, include: { lessons: { where: { status: { not: "ARCHIVED" } }, orderBy: { order: "asc" } } } }), user);

@@ -6,7 +6,7 @@ const alias = { "@": path.resolve("src"), "server-only": path.resolve("tests/emp
 export default defineConfig({
   test: {
     projects: [
-      { resolve: { alias }, test: { name: "unit", include: ["tests/unit/**/*.test.ts"] } },
+      { resolve: { alias }, test: { name: "unit", include: ["tests/unit/**/*.test.{ts,tsx}"] } },
       {
         resolve: { alias },
         test: {

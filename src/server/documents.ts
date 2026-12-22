@@ -9,7 +9,7 @@ import { LimitError, UserError } from "./errors";
 import { indexChunks } from "./retrieval";
 import { storage } from "./storage";
 
-export const MAX_UPLOAD_MB = 15;
+export const MAX_UPLOAD_MB = Math.min(15, Number(process.env.MAX_UPLOAD_MB) || 15);
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** Scanned pages read per document. OCR takes seconds a page, so this bounds a background job. */
 const MAX_OCR_PAGES = 30;

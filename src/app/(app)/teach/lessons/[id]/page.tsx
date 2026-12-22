@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { requirePage } from "@/server/guard";
 import { assertOwner, subjectOptions } from "@/server/teach";
 
+export const metadata = { title: "Lesson" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePage("TEACHER");
   const l = await db.lesson.findUnique({ where: { id: (await params).id }, include: { course: true } });

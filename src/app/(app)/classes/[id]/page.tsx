@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/utils";
 import { db } from "@/server/db";
 import { requirePage } from "@/server/guard";
 
+export const metadata = { title: "Class" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePage();
   const room = await db.classroom.findFirst({ where: { id: (await params).id, enrollments: { some: { userId: user.id } } }, include: { teacher: { select: { name: true } }, assignments: { orderBy: { dueAt: "desc" }, include: { exam: true, lesson: { include: { progress: { where: { userId: user.id } } } }, attempts: { where: { userId: user.id } } } } } });

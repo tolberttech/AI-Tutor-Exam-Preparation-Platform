@@ -10,6 +10,7 @@ import { titleCase } from "@/lib/utils";
 import { db } from "@/server/db";
 import { requirePage } from "@/server/guard";
 
+export const metadata = { title: "Study material" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePage();
   const a = await db.studyAid.findFirst({ where: { id: (await params).id, userId: user.id }, include: { document: true } });

@@ -9,6 +9,9 @@ import { db } from "@/server/db";
 import { hasRole, requirePage } from "@/server/guard";
 import { getGeneralSettings } from "@/server/settings";
 
+// Marking, study tools and document reading run inside page actions and can take a minute or two.
+export const maxDuration = 300;
+
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requirePage();
   const [unread, { announcement }] = await Promise.all([db.notification.count({ where: { userId: user.id, readAt: null } }), getGeneralSettings()]);

@@ -9,6 +9,7 @@ import { db } from "@/server/db";
 import { getEntitlement } from "@/server/entitlements";
 import { requirePage } from "@/server/guard";
 
+export const metadata = { title: "Course" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePage();
   const [c, ent] = await Promise.all([

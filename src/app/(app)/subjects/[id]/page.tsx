@@ -8,6 +8,7 @@ import { masteryLevel } from "@/lib/mastery";
 import { db } from "@/server/db";
 import { requirePage } from "@/server/guard";
 
+export const metadata = { title: "Subject" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePage();
   const c = await db.curriculum.findFirst({
