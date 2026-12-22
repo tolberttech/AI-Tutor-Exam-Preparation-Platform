@@ -91,7 +91,8 @@ export async function generateText(call: AiCall) {
 
 /** Structured output, validated by us whatever the provider promises. One retry on a malformed reply. */
 export async function generateObject<S extends z.ZodType>(call: AiCall, name: string, schema: S): Promise<z.infer<S>> {
-  const { $schema: _drop, ...json } = z.toJSONSchema(schema) as Record<string, unknown>;
+  const json = z.toJSONSchema(schema) as Record<string, unknown>;
+  delete json.$schema;
   for (let attempt = 0; ; attempt++) {
     try {
       const gen = streamAi({ maxTokens: 12_000, ...call }, { name, json });

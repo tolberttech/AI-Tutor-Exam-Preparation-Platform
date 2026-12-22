@@ -3,7 +3,7 @@ import { aiDraftQuestions, submitForReview } from "@/actions/teach";
 import { ActionButton, ActionForm, Submit } from "@/components/action-form";
 import { SubjectTopic } from "@/components/subject-topic";
 import { Button } from "@/components/ui/button";
-import { Card, Empty, OriginBadge, PageHeader, Pager, StatusBadge } from "@/components/ui/display";
+import { Empty, OriginBadge, PageHeader, Pager, StatusBadge } from "@/components/ui/display";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import type { Prisma } from "@/generated/prisma/client";
 import type { ContentStatus, QuestionOrigin, QuestionType } from "@/generated/prisma/enums";

@@ -13,7 +13,7 @@ export const metadata = { title: "Progress" };
 export default async function Page() {
   const user = await requirePage();
   const [p, ent, essays] = await Promise.all([progressSummary(user.id), getEntitlement(user.id), db.essaySubmission.findMany({ where: { userId: user.id, score: { not: null } }, orderBy: { createdAt: "asc" }, take: 40 })]);
-  if (!p.totalQuestions && !p.totalSeconds) return <><PageHeader title="Progress" /><Empty title="Nothing to show yet"><p>Finish a lesson or a practice session and your progress will appear here.</p><Button asChild><Link href="/practice">Start practising</Link></Button></Empty></>;
+  if (!p.totalQuestions && !p.totalSeconds && !p.lessonsDone) return <><PageHeader title="Progress" /><Empty title="Nothing to show yet"><p>Finish a lesson or a practice session and your progress will appear here.</p><Button asChild><Link href="/practice">Start practising</Link></Button></Empty></>;
   const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   return (
     <>

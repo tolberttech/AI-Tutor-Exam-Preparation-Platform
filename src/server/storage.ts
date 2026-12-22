@@ -20,9 +20,9 @@ function local(): Storage {
     async put(key, data) {
       const p = resolve(key);
       await mkdir(path.dirname(p), { recursive: true });
-      await writeFile(p, data);
+      await writeFile(/* turbopackIgnore: true */ p, data);
     },
-    get: async (key) => new Uint8Array(await readFile(resolve(key))),
+    get: async (key) => new Uint8Array(await readFile(/* turbopackIgnore: true */ resolve(key))),
     delete: (key) => rm(resolve(key), { force: true }),
   };
 }

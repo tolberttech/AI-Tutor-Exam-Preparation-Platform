@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { planLimitsSchema } from "@/lib/plans";
 import { addDays, toMinor } from "@/lib/utils";
-import { action } from "@/server/action";
+import { action, flag } from "@/server/action";
 import { audit } from "@/server/audit";
 import { settle } from "@/server/billing";
 import { db } from "@/server/db";
@@ -16,7 +16,6 @@ import { indexLesson } from "@/server/retrieval";
 import { aiSettingsSchema, generalSettingsSchema, getAiSettings, saveSetting } from "@/server/settings";
 
 const id = z.string().min(1).max(64);
-const flag = z.union([z.literal("on"), z.undefined()]).transform((v) => v === "on");
 const lines = z.string().default("").transform((s) => s.split("\n").map((l) => l.trim()).filter(Boolean));
 
 /* ── People ── */

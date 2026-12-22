@@ -4,6 +4,7 @@ import { APP_NAME } from "@/lib/utils";
 import { getGeneralSettings } from "@/server/settings";
 
 export const metadata = { title: "Privacy notice" };
+export const dynamic = "force-dynamic";
 export default async function Page() {
   const { supportEmail } = await getGeneralSettings();
   return (

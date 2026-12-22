@@ -35,6 +35,9 @@ export function errorState(e: unknown): ActionState {
   return { ok: false, message: "Something went wrong on our side. Your work was not changed. Please try again.", at: Date.now() };
 }
 
+/** A checkbox: browsers leave the field out entirely when it is not ticked. */
+export const flag = z.literal("on").optional().transform((v) => v === "on");
+
 /** Every mutation goes through here: authentication, role check, rate limit, validation, error mapping. */
 export function action<S extends z.ZodType>(schema: S, role: Role, fn: (input: z.infer<S>, user: CurrentUser) => Promise<string | void>) {
   return async (_prev: ActionState | null, form: FormData): Promise<ActionState> => {

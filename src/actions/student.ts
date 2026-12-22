@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { describeAnswer, type Option } from "@/lib/questions";
-import { action, errorState } from "@/server/action";
+import { action, flag, errorState } from "@/server/action";
 import { checkItem, startExam, startPractice, submitAttempt } from "@/server/attempts";
 import { audit } from "@/server/audit";
 import { db } from "@/server/db";
@@ -20,7 +20,6 @@ import { createStudyAid, explainImage, savePlan } from "@/server/study";
 
 const id = z.string().min(1).max(64);
 const idOnly = z.object({ id });
-const flag = z.union([z.literal("on"), z.undefined()]).transform((v) => v === "on");
 
 export const saveOnboarding = action(
   z.object({ countryCode: z.string({ error: "Choose your country" }).length(2), examBoardId: z.string({ error: "Choose your examination" }), levelId: z.string({ error: "Choose your level" }), subjects: z.array(id).max(15).default([]), teacher: flag }),

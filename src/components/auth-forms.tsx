@@ -87,7 +87,8 @@ export function SignOut() {
       // Saved lessons belong to the account, so a shared phone must not keep them.
       if ("caches" in window) await caches.delete("lessons-v1");
       localStorage.removeItem("saved-lessons");
-      window.location.href = "/";
+      // A full load clears every signed-in page from memory.
+      window.location.replace(new URL("/", window.location.origin));
     }}>Sign out</Button>
   );
 }

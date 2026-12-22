@@ -76,11 +76,11 @@ export const aiDraftLesson = action(z.object({ courseId: id, topicId: z.string({
   redirect(`/teach/lessons/${l.id}`);
 });
 
-const json = <S extends z.ZodType>(schema: S) => z.string().default("null").transform((s, ctx) => {
-  try { return JSON.parse(s) as z.infer<S>; } catch { ctx.addIssue({ code: "custom", message: "Could not read that field" }); return z.NEVER; }
+const json = z.string().default("null").transform((s, ctx): unknown => {
+  try { return JSON.parse(s); } catch { ctx.addIssue({ code: "custom", message: "Could not read that field" }); return z.NEVER; }
 });
 export const saveQuestion = action(
-  z.object({ id: id.optional(), curriculumId: z.string({ error: "Choose a subject" }), topicId: id.optional(), payload: json(z.unknown()) }),
+  z.object({ id: id.optional(), curriculumId: z.string({ error: "Choose a subject" }), topicId: id.optional(), payload: json }),
   "TEACHER",
   async (i, user) => {
     const q = questionInput.parse(i.payload);
