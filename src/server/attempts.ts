@@ -201,3 +201,7 @@ export async function submitAttempt(userId: string, id: string) {
 }
 
 export { reward as rewardMarked };
+
+/** Submitted class work, for the teacher of that class only. */
+export const attemptForTeacher = (user: { id: string }, id: string) =>
+  db.attempt.findFirst({ where: { id, status: { not: "IN_PROGRESS" }, assignment: { classroom: { teacherId: user.id } } }, include: { ...full, user: { select: { name: true } } } });

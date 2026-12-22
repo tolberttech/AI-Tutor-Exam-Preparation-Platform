@@ -87,7 +87,8 @@
   /* Exercise-book page: a red margin line with ruled paper behind the heading */
   .exercise-page { position: relative; padding-left: clamp(2.6rem, 9vw, 4.5rem); }
   .exercise-page::before { content: ""; position: absolute; inset-block: 0; left: clamp(1.8rem, 7vw, 3.4rem); width: 1.5px; background: var(--redpen); opacity: 0.45; }
-  .ruled { background-image: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px); }
+  /* Offset so 32px lines of text (leading-8 after 20 to 24px of padding) sit on the rules */
+  .ruled { background-image: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px); background-position: 0 -11px; }
   .marker { background: linear-gradient(transparent 56%, var(--highlight) 56% 94%, transparent 94%); padding-inline: 0.12em; }
   .dark .marker { background: linear-gradient(transparent 86%, var(--highlight) 86% 94%, transparent 94%); }
 

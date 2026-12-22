@@ -16,6 +16,7 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
+  agentRules: false,
   poweredByHeader: false,
   // Native or worker-based packages that must not be bundled
   serverExternalPackages: ["@napi-rs/canvas", "tesseract.js", "@tesseract.js-data/eng", "unpdf", "mammoth", "pg"],

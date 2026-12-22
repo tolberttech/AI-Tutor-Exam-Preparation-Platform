@@ -63,12 +63,12 @@ function MarkedScript() {
       <p className="text-sm leading-8 text-muted-foreground">Example</p>
       <p className="font-semibold leading-8">Explain why vegetables in shade grow slowly. <span className="whitespace-nowrap">(3 marks)</span></p>
       <p className="font-display text-[1.05rem] leading-8 text-primary">Shade means less light reaches the leaves, so photosynthesis is slower. The plant is weak.</p>
-      <ul className="mt-2 text-[0.95rem] leading-8">
+      <ul className="text-[0.95rem] leading-8">
         <li><b className="text-tick">✓ 1</b> Less light reaches the leaves</li>
         <li><b className="text-tick">✓ 1</b> Slower photosynthesis</li>
         <li><b className="text-redpen">✗ 0</b> “Weak” does not say <span className="marker">less glucose, so less growth</span></li>
       </ul>
-      <figcaption className="mt-2 flex items-baseline justify-between leading-8"><span className="text-sm text-muted-foreground">AI marks are estimates</span><span className="font-display text-3xl font-extrabold text-redpen">2/3</span></figcaption>
+      <figcaption className="flex items-baseline justify-between leading-8"><span className="text-sm text-muted-foreground">AI marks are estimates</span><span className="font-display text-3xl font-extrabold text-redpen">2/3</span></figcaption>
     </figure>
   );
 }
