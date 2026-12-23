@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Drawn from the exam room: ballpoint blue on ruled paper, red pen for marks, a yellow highlighter. Dark mode is the chalkboard. */
+:root {
+  color-scheme: light;
+  --background: #f4f6fb;
+  --foreground: #151d36;
+  --card: #ffffff;
+  --muted: #e9edf6;
+  --muted-foreground: #55607d;
+  --border: #d5dcea;
+  --input: #8f9bb8;
+  --primary: #1f3fae;
+  --primary-foreground: #ffffff;
+  --accent: #e4eafb;
+  --accent-foreground: #1a348f;
+  --highlight: #ffe56b;
+  --highlight-foreground: #2c2500;
+  --redpen: #c22a35;
+  --redpen-soft: #fbe9ea;
+  --tick: #18703f;
+  --tick-soft: #e2f3e9;
+  --rule: #dfe6f5;
+  --chart-1: #257de0;
+  --chart-grid: #e3e8f2;
+}
+.dark {
+  color-scheme: dark;
+  --background: #13201c;
+  --foreground: #edf3ef;
+  --card: #1b2b26;
+  --muted: #243630;
+  --muted-foreground: #a6b8b0;
+  --border: #33473f;
+  --input: #6d8479;
+  --primary: #a9c1ff;
+  --primary-foreground: #10204f;
+  --accent: #263d47;
+  --accent-foreground: #cfdcff;
+  --highlight: #f0d861;
+  --highlight-foreground: #2c2500;
+  --redpen: #ff9a9f;
+  --redpen-soft: #43282b;
+  --tick: #86d9a8;
+  --tick-soft: #1d3f2e;
+  --rule: #2a3c35;
+  --chart-1: #338ced;
+  --chart-grid: #2c3f38;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-redpen: var(--redpen);
+  --color-redpen-soft: var(--redpen-soft);
+  --color-tick: var(--tick);
+  --color-tick-soft: var(--tick-soft);
+  --color-rule: var(--rule);
+  /* One small web font for headings; body text uses the phone's own font and costs no data. */
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  button:not(:disabled), summary, label:has(input) { cursor: pointer; }
+}
+
+@layer components {
+  /* Exercise-book page: a red margin line with ruled paper behind the heading */
+  .exercise-page { position: relative; padding-left: clamp(2.6rem, 9vw, 4.5rem); }
+  .exercise-page::before { content: ""; position: absolute; inset-block: 0; left: clamp(1.8rem, 7vw, 3.4rem); width: 1.5px; background: var(--redpen); opacity: 0.45; }
+  /* Offset so 32px lines of text (leading-8 after 20 to 24px of padding) sit on the rules */
+  .ruled { background-image: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px); background-position: 0 -11px; }
+  .marker { background: linear-gradient(transparent 56%, var(--highlight) 56% 94%, transparent 94%); padding-inline: 0.12em; }
+  .dark .marker { background: linear-gradient(transparent 86%, var(--highlight) 86% 94%, transparent 94%); }
+
+  .prose { line-height: 1.7; max-width: 68ch; overflow-wrap: anywhere; }
+  .prose > * + * { margin-top: 0.9em; }
+  .prose h1, .prose h2 { font-size: 1.35rem; margin-top: 1.6em; }
+  .prose h3 { font-size: 1.12rem; margin-top: 1.4em; }
+  .prose > :first-child { margin-top: 0; }
+  .prose ul { list-style: disc; padding-left: 1.3em; }
+  .prose ol { list-style: decimal; padding-left: 1.4em; }
+  .prose li + li { margin-top: 0.35em; }
+  .prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+  .prose th, .prose td { border: 1px solid var(--border); padding: 0.45em 0.75em; text-align: left; }
+  .prose th { background: var(--muted); }
+  .prose code { background: var(--muted); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  .prose pre { background: var(--muted); padding: 0.9em; border-radius: 8px; overflow-x: auto; }
+  .prose blockquote { border-left: 3px solid var(--primary); padding-left: 1em; color: var(--muted-foreground); }
+  .prose a { color: var(--primary); text-decoration: underline; }
+  .prose math { font-size: 1.08em; }
+  .prose math[display="block"] { overflow-x: auto; overflow-y: hidden; padding-block: 0.2em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media print { .no-print { display: none !important; } body { background: #fff; color: #000; } }
