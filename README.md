@@ -7,6 +7,8 @@ Students learn from approved lessons, ask a tutor that cites those lessons, prac
 - [Architecture, database, API and roadmap](docs/ARCHITECTURE.md)
 - [Deployment, environment variables, payments and backups](docs/DEPLOYMENT.md)
 
+To put a preview online, follow [Quick preview on Render](docs/DEPLOYMENT.md#quick-preview-on-render).
+
 ## Run it locally
 
 Needs Node 22 or later and PostgreSQL 15 or later with the [pgvector](https://github.com/pgvector/pgvector) extension.
