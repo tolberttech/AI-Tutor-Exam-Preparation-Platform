@@ -1,5 +1,17 @@
 # Deployment
 
+## Quick preview on Render
+
+`render.yaml` creates the website and its database on Render's free plans, with sample lessons and sample AI replies.
+
+1. In the Render dashboard choose **New → Blueprint**, connect this repository, select the `main` branch and apply.
+2. When the first deploy finishes, open the `onrender.com` address shown on the **exampath** service.
+3. To sign in as `student@demo.test`, `teacher@demo.test` or `admin@demo.test`, copy `DEMO_PASSWORD` from the service's **Environment** page.
+
+This is a preview, not a launch. A free service sleeps when idle, so the first visit can take about a minute. Uploaded files disappear when it restarts, and Render deletes a free database after 30 days plus a short grace period.
+
+**For real students, start a new deployment with an empty database** rather than converting the preview, so no demo account or content carries over. Use paid plans for both the service and the database, change `db:seed:demo` to `db:seed` in the build command, set `DEMO_MODE` to `false`, remove `DEMO_PASSWORD`, then follow every step below.
+
 ## 1. Choose hosting
 
 You need a Node 22+ host and PostgreSQL 15+ with `vector` available (Neon, Supabase, Amazon RDS and most managed services have it).
@@ -30,7 +42,7 @@ Never set `DISABLE_AUTH_RATE_LIMIT` on a live site. It exists for browser tests.
 ## 3. Release
 
 ```bash
-npm ci
+npm ci --include=dev  # the build tools are needed even when NODE_ENV=production
 npm run db:deploy     # safe to repeat
 npm run db:seed       # safe to repeat; keeps your edits
 npm run build

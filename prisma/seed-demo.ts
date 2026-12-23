@@ -59,5 +59,5 @@ for (const s of DEMO_SUBJECTS) {
   await db.exam.create({ data: { curriculumId: curriculum.id, authorId: teacher.id, title: `${subject.name} quick test (demo)`, kind: "TOPIC_TEST", minutes: 10, minTier: 0, status: "PUBLISHED", isDemo: true, blueprint: { count: 5 } } });
   await db.studentCurriculum.create({ data: { userId: student.id, curriculumId: curriculum.id } });
 }
-console.log(`Demo content ready. Accounts: admin@demo.test, teacher@demo.test, student@demo.test (password: ${PASSWORD})`);
+console.log(`Demo content ready. Accounts: admin@demo.test, teacher@demo.test, student@demo.test (password: ${process.env.DEMO_PASSWORD ? "your DEMO_PASSWORD" : PASSWORD})`);
 await db.$disconnect();
